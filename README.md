@@ -54,9 +54,13 @@ Modifications vs upstream tarballs:
 - **fp16**: serves both `FP16_SOURCE_DIR` and `FP16_HEADERS` overrides
   (fp16_headers == FP16 upstream).
 
-The official PyPI wheel `ai_edge_litert-2.5.0-cp312-cp312-manylinux_2_27_x86_64.whl`
-(upstream ships **no sdist**) is fetched separately from PyPI; only its four
-platform-independent interpreter `.py` files are installed — the extension
+The four interpreter `.py` files (`__init__` is generated; `interpreter.py`,
+`metrics_interface.py`, `metrics_portable.py`) come from the **same commit**
+as the extension module: `tflite/python/` inside the tflite tarball, renamed
+`tflite_runtime` → `ai_edge_litert` in `post-extract` (exactly what the
+official wheel builds do — verified byte-identical to the 2.5.0 wheel apart
+from the package name). The PyPI wheel is **not** fetched: upstream ships no
+sdist and its `cp312` tag pinned the port to Python 3.12. The extension
 module is rebuilt from source and linked statically.
 
 ## Flatbuffers header regeneration (port `post-extract`)

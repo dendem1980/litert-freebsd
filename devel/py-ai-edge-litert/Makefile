@@ -38,10 +38,16 @@ USES=		compiler:c++20-lang python
 # documented in the project README:
 # https://github.com/dendem1980/litert-freebsd
 #
-# The wheel is the official PyPI artifact (upstream ships no sdist).  Only
-# the four interpreter .py files are installed from it; the wheel's Linux
-# .so files are ignored - the extension module is rebuilt from source
-# below and linked statically, in the same fashion as devel/libedgetpu:
+# The four interpreter .py files come from the SAME commit as the extension
+# module (tflite/python/ in the tflite distfile) and are renamed
+# tflite_runtime -> ai_edge_litert in post-extract, exactly as the official
+# wheels do.  The PyPI wheel is NOT fetched: upstream ships no sdist and the
+# cp312-tagged wheel pinned the port to Python 3.12.  Verified: the repo's
+# tflite/python/interpreter.py + metrics/*.py are byte-identical to the
+# 2.5.0 wheel's ai_edge_litert/*.py apart from the package name.
+# The wheel's Linux .so files are irrelevant - the extension module is
+# rebuilt from source below and linked statically, in the same fashion as
+# devel/libedgetpu:
 # Python loads C extensions via dlopen/RTLD_LOCAL, so every runtime symbol
 # (tflite, XNNPACK, absl, eigen, ruy, ...) must resolve inside the
 # extension itself.  The system flatbuffers runtime is linked shared.
@@ -52,17 +58,15 @@ USES=		compiler:c++20-lang python
 
 LITERT_COMMIT=	7193da2f447f996624356dc7624f468d04bab621
 
-MASTER_SITES=	https://github.com/dendem1980/litert-freebsd/releases/download/v7193da2/:lt \
-		https://files.pythonhosted.org/packages/68/ea/3a8ed4e44849d5f5b8364073ed32ded4322b35c22bd1242c846860c53ad1/:whl
+MASTER_SITES=	https://github.com/dendem1980/litert-freebsd/releases/download/v7193da2/:lt
 DISTFILES=	litert-tflite-7193da2.tar.gz:lt \
-		litert-deps-7193da2.tar.gz:lt \
-		ai_edge_litert-${DISTVERSION}-cp312-cp312-manylinux_2_27_x86_64.whl:whl
+		litert-deps-7193da2.tar.gz:lt
 
-# Only the two source tarballs are auto-extracted (side by side into
-# WRKDIR: tflite/ and deps/); the wheel is unpacked in post-extract.
+# The two source tarballs are extracted side by side into WRKDIR
+# (tflite/ and deps/); the Python package dir is assembled in post-extract.
 EXTRACT_ONLY=	litert-tflite-7193da2.tar.gz litert-deps-7193da2.tar.gz
 
-# All three distfiles live side by side under WRKDIR.
+# Both distfiles live side by side under WRKDIR.
 WRKSRC=		${WRKDIR}
 
 post-extract:
@@ -74,10 +78,16 @@ post-extract:
 	@cd ${WRKSRC}/tflite/converter/schema && \
 		${LOCALBASE}/bin/flatc --cpp --gen-object-api -o . schema.fbs && \
 		${LOCALBASE}/bin/flatc --cpp --gen-object-api -o . conversion_metadata.fbs
-	@${PYTHON_CMD} -m zipfile -e \
-		${DISTDIR}/ai_edge_litert-${DISTVERSION}-cp312-cp312-manylinux_2_27_x86_64.whl \
-		${WRKDIR}
-	@echo '__version__ = "2.5.0+freebsd.source"' >> ${WRKDIR}/ai_edge_litert/__init__.py
+	@${MKDIR} ${WRKDIR}/ai_edge_litert
+	@${CP} ${WRKSRC}/tflite/python/interpreter.py \
+		${WRKSRC}/tflite/python/metrics/metrics_interface.py \
+		${WRKSRC}/tflite/python/metrics/metrics_portable.py \
+		${WRKDIR}/ai_edge_litert/
+	@${REINPLACE_CMD} -e 's/tflite_runtime/ai_edge_litert/g' \
+		${WRKDIR}/ai_edge_litert/interpreter.py \
+		${WRKDIR}/ai_edge_litert/metrics_portable.py
+	@${ECHO_CMD} '__version__ = "${DISTVERSION}+freebsd.source"' \
+		> ${WRKDIR}/ai_edge_litert/__init__.py
 	@${MKDIR} ${WRKDIR}/shim
 	@${CP} ${FILESDIR}/alloca.h ${WRKDIR}/shim/alloca.h
 	@${CP} ${FILESDIR}/simple_model.tflite ${WRKDIR}/simple_model.tflite

@@ -2,5 +2,3 @@ SHA256 (litert-tflite-7193da2.tar.gz) = 8ab4e2af0d50feb79658f5f284a774312dbead0a
 SIZE (litert-tflite-7193da2.tar.gz) = 6246793
 SHA256 (litert-deps-7193da2.tar.gz) = b9bf7e225d21a10273c314aac741b906721b80907e5a62887f873ee482d37f7b
 SIZE (litert-deps-7193da2.tar.gz) = 34826841
-SHA256 (ai_edge_litert-2.5.0-cp312-cp312-manylinux_2_27_x86_64.whl) = 6d3ece7af6b2bb80442740f0c7f65da4947501528ff34bce819abe1ac0f8300c
-SIZE (ai_edge_litert-2.5.0-cp312-cp312-manylinux_2_27_x86_64.whl) = 20433151
