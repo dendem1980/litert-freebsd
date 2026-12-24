@@ -1,0 +1,19 @@
+Apache LiteRT (formerly TensorFlow Lite) is a flexible, high-performance
+inference library for on-device and resource-constrained applications.
+
+This port builds the LiteRT C++ interpreter core statically from source
+(no Bazel) against system libraries, and links the pybind11 Python
+interpreter wrapper into a single self-contained _pywrap
+extension module, in the same fashion as devel/libedgetpu. Python's
+interpreter loads C extensions via dlopen/RTLD_LOCAL, so all runtime
+symbols (tflite, XNNPACK, absl, eigen, ruy, ...) must be resolved inside
+the extension itself; the system flatbuffers runtime is linked as a
+shared library (devel/flatbuffers).
+
+The checked-in flatbuffers-generated schema headers in the upstream tree
+were generated with flatbuffers 23.5.26/25.9.23; they are regenerated
+with the system flatc in post-extract so they match the linked runtime.
+
+Scope (v1): the Python interpreter subset only (__init__, interpreter,
+metrics_portable, metrics_interface). The converter, AOT and vendor
+subpackages are not included.

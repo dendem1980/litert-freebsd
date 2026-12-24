@@ -1,0 +1,29 @@
+diff --git tflite/CMakeLists.txt tflite/CMakeLists.txt
+index be2c188..3044db2 100644
+--- tflite/CMakeLists.txt
++++ tflite/CMakeLists.txt
+@@ -86,8 +86,13 @@ if(${CMAKE_CROSSCOMPILING})
+     set(FLATBUFFERS_FLATC_EXECUTABLE "${FLATC_BIN}")
+   endif()
+ else()
+-  set(FLATBUFFERS_FLATC_EXECUTABLE "${CMAKE_BINARY_DIR}/flatbuffers-flatc/bin/flatc")
+-  set(FLATC_TARGET "flatbuffers-flatc")
++  # [freebsd] Use system flatc (devel/flatbuffers); no in-tree flatbuffers build.
++  find_program(FLATBUFFERS_FLATC_EXECUTABLE flatc HINTS /usr/local/bin)
++  if(FLATBUFFERS_FLATC_EXECUTABLE STREQUAL "FLATBUFFERS_FLATC_EXECUTABLE-NOTFOUND")
++    message(FATAL_ERROR "System flatc not found; install devel/flatbuffers")
++  endif()
++  message(STATUS "Using system flatc: ${FLATBUFFERS_FLATC_EXECUTABLE}")
++  # FLATC_TARGET intentionally unset: weight_cache gen uses system flatc.
+ endif()
+ 
+ set(CMAKE_CXX_STANDARD 20)
+@@ -488,7 +493,7 @@ if(TFLITE_ENABLE_XNNPACK)
+     COMMAND ${CMAKE_COMMAND} -E copy
+       "${PROJECT_BINARY_DIR}/tensorflow/lite/delegates/xnnpack/weight_cache_schema_generated.h"
+       "${PROJECT_BINARY_DIR}/tflite/delegates/xnnpack/weight_cache_schema_generated.h"
+-    DEPENDS "${FLATC_TARGET}" "${TFLITE_SOURCE_DIR}/delegates/xnnpack/weight_cache_schema.fbs"
++    DEPENDS "${TFLITE_SOURCE_DIR}/delegates/xnnpack/weight_cache_schema.fbs"
+   )
+ 
+   add_custom_target(

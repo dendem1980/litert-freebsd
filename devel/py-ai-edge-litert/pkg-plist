@@ -1,0 +1,5 @@
+%%PYTHON_SITELIBDIR%%/ai_edge_litert/__init__.py
+%%PYTHON_SITELIBDIR%%/ai_edge_litert/interpreter.py
+%%PYTHON_SITELIBDIR%%/ai_edge_litert/metrics_interface.py
+%%PYTHON_SITELIBDIR%%/ai_edge_litert/metrics_portable.py
+%%PYTHON_SITELIBDIR%%/ai_edge_litert/_pywrap_litert_interpreter_wrapper.so
